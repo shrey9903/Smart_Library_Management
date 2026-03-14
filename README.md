@@ -1,98 +1,132 @@
-Smart Library Management System
-This project is a comprehensive SQL-based Library Management System designed to streamline library operations such as managing book inventory, tracking member registrations, and processing borrowing transactions.
+# Smart Library Management System
 
-Project Overview
+A comprehensive SQL-based Library Management System designed to streamline library operations such as managing book inventory, tracking member registrations, and processing borrowing transactions.
+
+---
+
+## Project Overview
+
 The system provides a robust backend structure to handle:
 
-Inventory Management: Adding, updating, and deleting books and authors.
+- **Inventory Management** -- Adding, updating, and deleting books and authors.
+- **Member Tracking** -- Managing library memberships and contact details.
+- **Transaction Processing** -- Recording book loans, returns, and calculating fines.
+- **Advanced Analytics** -- Using subqueries, joins, and window functions to gain insights into library usage.
 
-Member Tracking: Managing library memberships and contact details.
+---
 
-Transaction Processing: Recording book loans, returns, and calculating fines.
+## Database Schema
 
-Advanced Analytics: Using subqueries, joins, and window functions to gain insights into library usage.
+The database `Smart_Library` consists of four primary tables linked through relational keys.
 
-Database Schema
-The database, Smart_Library, consists of four primary tables linked through relational keys:
+### 1. Authors
 
-1. Authors Table
 Stores information about the writers of the books.
 
-author_id: Primary Key (Auto-increment).
+| Column      | Type         | Description                        |
+| ----------- | ------------ | ---------------------------------- |
+| `author_id` | INT (PK, AI) | Unique identifier for each author  |
+| `name`      | VARCHAR      | Name of the author                 |
+| `email`     | VARCHAR      | Contact email for the author       |
 
-name: Name of the author.
+### 2. Books
 
-email: Contact email for the author.
-
-2. Books Table
 Contains details for every book available in the library.
 
-book_id: Primary Key (Auto-increment).
+| Column             | Type         | Description                                    |
+| ------------------ | ------------ | ---------------------------------------------- |
+| `book_id`          | INT (PK, AI) | Unique identifier for each book                |
+| `title`            | VARCHAR      | Title of the book                              |
+| `author_id`        | INT (FK)     | References the Authors table                   |
+| `category`         | VARCHAR      | Genre or category (e.g., Fantasy, Sci-Fi)      |
+| `isbn`             | VARCHAR (UQ) | International Standard Book Number             |
+| `published_date`   | DATE         | Date the book was published                    |
+| `price`            | DECIMAL      | Cost of the book                               |
+| `availabe_copies`  | INT          | Current count of books in stock                |
 
-title: Title of the book.
+### 3. Members
 
-author_id: Foreign Key referencing the Authors table.
-
-category: Genre or category (e.g., Fantasy, Science Fiction).
-
-isbn: Unique International Standard Book Number.
-
-published_date: Date the book was published.
-
-price: Cost of the book.
-
-availabe_copies: Current count of books in stock.
-
-3. Members Table
 Stores data for individuals registered with the library.
 
-member_id: Primary Key (Auto-increment).
+| Column            | Type         | Description                     |
+| ----------------- | ------------ | ------------------------------- |
+| `member_id`       | INT (PK, AI) | Unique identifier for each member |
+| `name`            | VARCHAR      | Full name of the member         |
+| `email`           | VARCHAR      | Email address                   |
+| `phone_number`    | VARCHAR      | Contact number                  |
+| `membership_date` | DATE         | Date the member joined          |
 
-name: Full name of the member.
+### 4. Transactions
 
-email: Email address.
-
-phone_number: Contact number.
-
-membership_date: The date the member joined.
-
-4. Transactions Table
 Logs every instance of a book being borrowed or returned.
 
-transaction_id: Primary Key (Auto-increment).
+| Column           | Type         | Description                                       |
+| ---------------- | ------------ | ------------------------------------------------- |
+| `transaction_id` | INT (PK, AI) | Unique identifier for each transaction            |
+| `member_id`      | INT (FK)     | References the Members table                      |
+| `book_id`        | INT (FK)     | References the Books table                        |
+| `borrow_date`    | DATE         | Date the book was checked out                     |
+| `return_date`    | DATE         | Date the book was returned (NULL if still out)    |
+| `fine_amount`    | DECIMAL      | Penalties incurred for late returns               |
 
-member_id: Foreign Key referencing the Members table.
+### Entity Relationship Diagram
 
-book_id: Foreign Key referencing the Books table.
+```
+Authors (1) ----< (M) Books (1) ----< (M) Transactions (M) >---- (1) Members
+```
 
-borrow_date: Date the book was checked out.
+---
 
-return_date: Date the book was returned (NULL if still out).
+## Key Features and SQL Implementation
 
-fine_amount: Any penalties incurred for late returns.
+### CRUD Operations
 
-Key Features & SQL Implementation
-The system utilizes several advanced SQL techniques to ensure data integrity and useful reporting:
+Full capability to **Create**, **Read**, **Update**, and **Delete** records across all tables.
 
-CRUD Operations: Full capability to Create, Read, Update, and Delete records across all tables.
+### Relational Joins
 
-Relational Joins: Uses INNER JOIN, LEFT JOIN, and RIGHT JOIN to connect books with authors and identify members with active or non-existent transactions.
+- `INNER JOIN` -- Connect books with their authors
+- `LEFT JOIN` -- Identify members with or without transactions
+- `RIGHT JOIN` -- Find books that have never been borrowed
 
-Data Aggregation: Employs COUNT, SUM, and AVG to track total fines, average book prices, and the most popular categories.
+### Data Aggregation
 
-Window Functions: Includes advanced ranking for popular books and cumulative borrowing counts per member.
+- `COUNT` -- Track total transactions per member
+- `SUM` -- Calculate total fines collected
+- `AVG` -- Compute average book prices by category
 
-Case Expressions: Dynamically categorizes books as "New Arrival" or "Classic" and flags member status as "Active" or "Inactive" based on recent activity.
+### Window Functions
 
-Date & String Manipulation: Formats dates for readability and cleanses author data using TRIM and UPPER functions.
+- Rank the most popular books by borrow count
+- Cumulative borrowing counts per member over time
 
-How to Use
-Ensure you have MySQL or a compatible SQL environment installed.
+### CASE Expressions
 
-Run the library_management.sql script to create the database and tables.
+- Categorize books as **New Arrival** or **Classic** based on published date
+- Flag member status as **Active** or **Inactive** based on recent activity
 
-The script will automatically populate the tables with sample data and execute various analytical queries to demonstrate the system's capabilities.
+### Date and String Manipulation
 
-Developed by: Shrey Patel
+- Format dates for readability
+- Cleanse author data using `TRIM` and `UPPER` functions
 
-Project Date: March 2026
+---
+
+## How to Use
+
+1. Ensure you have **MySQL** or a compatible SQL environment installed.
+2. Run the `library_management.sql` script to create the database and tables.
+3. The script will automatically populate the tables with sample data and execute various analytical queries to demonstrate the system's capabilities.
+
+---
+
+## Tech Stack
+
+- **Database:** MySQL
+- **Language:** SQL
+
+---
+
+## Developed By
+
+**Shrey Patel** -- March 2026
